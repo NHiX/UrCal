@@ -1,0 +1,193 @@
+.week-grid-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.week-grid-layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    background-color: var(--bg-secondary);
+}
+
+.week-header {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-tertiary);
+    z-index: 2;
+}
+
+.time-col-header {
+    width: 60px;
+    min-width: 60px;
+    border-right: 1px solid var(--border-color);
+}
+
+.days-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.day-header-cell {
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border-right: 1px solid var(--border-color);
+}
+
+.day-header-cell:last-child {
+    border-right: none;
+}
+
+.day-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.day-number-circle {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.day-header-cell.today .day-number-circle {
+    background-color: var(--accent-primary);
+    color: var(--bg-primary);
+}
+
+.day-header-cell.today .day-name {
+    color: var(--accent-primary);
+}
+
+.week-body {
+    flex: 1;
+    display: flex;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+}
+
+.time-column {
+    width: 60px;
+    min-width: 60px;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+    z-index: 1;
+    position: sticky;
+    left: 0;
+}
+
+.time-cell {
+    height: 60px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.days-column-container {
+    flex: 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.hour-lines-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hour-line {
+    height: 60px;
+    border-bottom: 1px solid var(--border-color);
+    opacity: 0.5;
+}
+
+.day-column {
+    border-right: 1px solid var(--border-color);
+    position: relative;
+    height: calc(24 * 60px);
+}
+
+.day-column:last-child {
+    border-right: none;
+}
+
+/* Week Event Styling */
+.week-event {
+    position: absolute;
+    left: 2px;
+    right: 6px;
+    /* leave space on right for overlapping logic later */
+    border-radius: var(--border-radius-sm);
+    padding: 4px 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    border-left-width: 3px;
+    border-left-style: solid;
+}
+
+.week-event:hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-md);
+    z-index: 10;
+}
+
+.week-event .event-time {
+    font-size: 0.65rem;
+    font-weight: 500;
+    opacity: 0.8;
+    margin-bottom: 2px;
+}
+
+.week-event .event-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* Event Colors (Reused paradigm) */
+.week-event.blue {
+    background-color: var(--accent-light);
+    color: var(--accent-primary);
+    border-left-color: var(--accent-primary);
+}
+
+.week-event.purple {
+    background-color: rgba(191, 135, 255, 0.15);
+    color: #bf87ff;
+    border-left-color: #bf87ff;
+}
+
+.week-event.green {
+    background-color: rgba(87, 171, 90, 0.15);
+    color: #57ab5a;
+    border-left-color: #57ab5a;
+}
