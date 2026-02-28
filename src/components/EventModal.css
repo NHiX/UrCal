@@ -1,0 +1,246 @@
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    width: 100%;
+    max-width: 480px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.2s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 8px 12px;
+    transition: border-color var(--transition-fast);
+}
+
+.input-group:focus-within {
+    border-color: var(--accent-primary);
+}
+
+.input-icon {
+    color: var(--text-secondary);
+}
+
+.input-group input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: var(--font-sans);
+    outline: none;
+    min-width: 0;
+}
+
+.input-group input[type="date"],
+.input-group input[type="time"] {
+    color-scheme: dark;
+    /* Force dark mode calendar picker on some browsers */
+}
+
+/* Try to style date/time picker inputs better on dark mode */
+@media (prefers-color-scheme: dark) {
+    ::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+    }
+}
+
+.title-input {
+    font-weight: 500;
+    font-size: 1.125rem !important;
+}
+
+.title-input::placeholder {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.time-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.time-group {
+    flex: 1;
+}
+
+.time-separator {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.color-picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.color-picker-group label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.color-options {
+    display: flex;
+    gap: 12px;
+}
+
+.color-bubble {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.color-bubble:hover {
+    transform: scale(1.1);
+}
+
+.color-bubble.selected {
+    border-color: var(--text-primary);
+    transform: scale(1.1);
+}
+
+.color-bubble.blue {
+    background-color: #58a6ff;
+}
+
+.color-bubble.purple {
+    background-color: #bf87ff;
+}
+
+.color-bubble.green {
+    background-color: #57ab5a;
+}
+
+.color-bubble.red {
+    background-color: #ff7b72;
+}
+
+.color-bubble.orange {
+    background-color: #f0883e;
+}
+
+/* In case we use these later on grids */
+.event-item.red,
+.week-event.red {
+    background-color: rgba(255, 123, 114, 0.15);
+    color: #ff7b72;
+    border-left-color: #ff7b72;
+}
+
+.event-item.orange,
+.week-event.orange {
+    background-color: rgba(240, 136, 62, 0.15);
+    color: #f0883e;
+    border-left-color: #f0883e;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.btn-secondary {
+    padding: 8px 16px;
+    border-radius: var(--border-radius-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.btn-primary {
+    padding: 8px 20px;
+    border-radius: var(--border-radius-sm);
+    font-weight: 500;
+    background-color: var(--text-primary);
+    color: var(--bg-primary);
+    transition: all var(--transition-fast);
+}
+
+.btn-primary:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

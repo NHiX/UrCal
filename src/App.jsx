@@ -1,14 +1,62 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar as CalendarIcon, Settings, Menu, Plus } from 'lucide-react';
 import MonthGrid from './components/MonthGrid';
 import WeekGrid from './components/WeekGrid';
 import DayGrid from './components/DayGrid';
+import EventModal from './components/EventModal';
 import './App.css';
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState('Month'); // 'Day', 'Week', 'Month'
+
+  // Events and Modal State
+  const [events, setEvents] = useState(() => {
+    const saved = localStorage.getItem('urcal_events');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // Convert string dates back to Date objects
+        return parsed.map(e => ({ ...e, date: new Date(e.date) }));
+      } catch (err) {
+        console.error("Failed to parse events from local storage", err);
+        return [];
+      }
+    }
+    return [];
+  });
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
+
+  useEffect(() => {
+    localStorage.setItem('urcal_events', JSON.stringify(events));
+  }, [events]);
+
+  const handleSaveEvent = (savedEvent) => {
+    if (editingEvent) {
+      setEvents(events.map(e => e.id === savedEvent.id ? savedEvent : e));
+    } else {
+      setEvents([...events, savedEvent]);
+    }
+  };
+
+  const handleDeleteEvent = (id) => {
+    setEvents(events.filter(e => e.id !== id));
+    setIsModalOpen(false);
+    setEditingEvent(null);
+  };
+
+  const handleEventClick = (event) => {
+    setEditingEvent(event);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingEvent(null);
+  };
 
   return (
     <div className="layout">
@@ -17,7 +65,7 @@ function App() {
         <div className="sidebar-header">
           <div className="logo-container">
             <CalendarIcon className="logo-icon" size={24} />
-            {isSidebarOpen && <span className="logo-text">uCal</span>}
+            {isSidebarOpen && <span className="logo-text">UrCal</span>}
           </div>
           <button
             className="icon-button toggle-sidebar"
@@ -29,7 +77,7 @@ function App() {
         </div>
 
         <div className="sidebar-content">
-          <button className="create-event-btn">
+          <button className="create-event-btn" onClick={() => { setEditingEvent(null); setIsModalOpen(true); }}>
             <Plus size={20} />
             {isSidebarOpen && <span>New Event</span>}
           </button>
@@ -77,11 +125,20 @@ function App() {
         </header>
 
         <div className="calendar-container">
-          {view === 'Month' && <MonthGrid currentDate={currentDate} setCurrentDate={setCurrentDate} />}
-          {view === 'Week' && <WeekGrid currentDate={currentDate} setCurrentDate={setCurrentDate} />}
-          {view === 'Day' && <DayGrid currentDate={currentDate} setCurrentDate={setCurrentDate} />}
+          {view === 'Month' && <MonthGrid currentDate={currentDate} setCurrentDate={setCurrentDate} events={events} onEventClick={handleEventClick} />}
+          {view === 'Week' && <WeekGrid currentDate={currentDate} setCurrentDate={setCurrentDate} events={events} onEventClick={handleEventClick} />}
+          {view === 'Day' && <DayGrid currentDate={currentDate} setCurrentDate={setCurrentDate} events={events} onEventClick={handleEventClick} />}
         </div>
       </main>
+
+      <EventModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveEvent}
+        onDelete={handleDeleteEvent}
+        initialDate={currentDate}
+        initialEvent={editingEvent}
+      />
     </div>
   );
 }

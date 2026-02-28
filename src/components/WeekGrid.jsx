@@ -14,7 +14,7 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './WeekGrid.css';
 
-const WeekGrid = ({ currentDate, setCurrentDate }) => {
+const WeekGrid = ({ currentDate, setCurrentDate, events = [], onEventClick }) => {
     const scrollRef = useRef(null);
 
     const nextWeek = () => setCurrentDate(addWeeks(currentDate, 1));
@@ -33,6 +33,20 @@ const WeekGrid = ({ currentDate, setCurrentDate }) => {
             scrollRef.current.scrollTop = 8 * 60;
         }
     }, []);
+
+    const getEventStyles = (evt) => {
+        const [startH, startM] = evt.startTime.split(':').map(Number);
+        const [endH, endM] = evt.endTime.split(':').map(Number);
+
+        // 60px per hour
+        const top = (startH + startM / 60) * 60;
+        const height = ((endH + endM / 60) - (startH + startM / 60)) * 60;
+
+        return {
+            top: `${top}px`,
+            height: `${Math.max(20, height)}px` // min height to be readable
+        };
+    };
 
     return (
         <div className="week-grid-container">
@@ -82,23 +96,28 @@ const WeekGrid = ({ currentDate, setCurrentDate }) => {
                         </div>
 
                         {/* Vertical day columns */}
-                        {days.map(day => (
-                            <div className="day-column" key={`col-${day.toString()}`}>
-                                {/* Mock events logic */}
-                                {isSameDay(day, new Date()) && (
-                                    <div className="week-event blue" style={{ top: '600px', height: '60px' }}>
-                                        <div className="event-time">10:00 - 11:00</div>
-                                        <div className="event-title">Team Sync</div>
-                                    </div>
-                                )}
-                                {isSameDay(day, new Date()) && (
-                                    <div className="week-event purple" style={{ top: '870px', height: '90px' }}>
-                                        <div className="event-time">14:30 - 16:00</div>
-                                        <div className="event-title">Project Review</div>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
+                        {days.map(day => {
+                            const dayEvents = events.filter(e => isSameDay(e.date, day));
+
+                            return (
+                                <div className="day-column" key={`col-${day.toString()}`}>
+                                    {dayEvents.map(evt => (
+                                        <div
+                                            key={evt.id}
+                                            className={`week-event ${evt.color}`}
+                                            style={getEventStyles(evt)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (onEventClick) onEventClick(evt);
+                                            }}
+                                        >
+                                            <div className="event-time">{evt.startTime} - {evt.endTime}</div>
+                                            <div className="event-title">{evt.title}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </div>

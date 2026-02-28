@@ -15,7 +15,7 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './MonthGrid.css';
 
-const MonthGrid = ({ currentDate, setCurrentDate }) => {
+const MonthGrid = ({ currentDate, setCurrentDate, events = [], onEventClick }) => {
     const nextMonth = () => setCurrentDate(addMonths(currentDate, 1));
     const prevMonth = () => setCurrentDate(subMonths(currentDate, 1));
     const today = () => setCurrentDate(new Date());
@@ -58,6 +58,9 @@ const MonthGrid = ({ currentDate, setCurrentDate }) => {
                         const isToday = isSameDay(day, new Date());
                         const isCurrentMonth = isSameMonth(day, monthStart);
 
+                        // Filter events for this day
+                        const dayEvents = events.filter(e => isSameDay(e.date, day));
+
                         return (
                             <div
                                 className={`day-cell ${!isCurrentMonth ? 'disabled' : ''} ${isToday ? 'today' : ''}`}
@@ -67,16 +70,21 @@ const MonthGrid = ({ currentDate, setCurrentDate }) => {
                                     <span className="day-number">{format(day, dateFormat)}</span>
                                 </div>
                                 <div className="day-events">
-                                    {/* Mock Events for visualization */}
-                                    {isToday && (
-                                        <>
-                                            <div className="event-item blue">10:00 Team Sync</div>
-                                            <div className="event-item purple">14:30 Project Review</div>
-                                        </>
-                                    )}
-                                    {isSameDay(day, addDays(new Date(), 2)) && (
-                                        <div className="event-item green">All day - Offsite</div>
-                                    )}
+                                    {/* Render actual events */}
+                                    {dayEvents.map(evt => (
+                                        <div
+                                            key={evt.id}
+                                            className={`event-item ${evt.color}`}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (onEventClick) onEventClick(evt);
+                                            }}
+                                        >
+                                            {evt.startTime} {evt.title}
+                                        </div>
+                                    ))}
+
+                                    {/* Keep some mock events just for fun if it's strictly empty today to show it's working initially, but let's remove them to see actual user events */}
                                 </div>
                             </div>
                         );

@@ -8,7 +8,7 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './DayGrid.css'; // We can reuse most of WeekGrid css but let's separate
 
-const DayGrid = ({ currentDate, setCurrentDate }) => {
+const DayGrid = ({ currentDate, setCurrentDate, events = [], onEventClick }) => {
     const scrollRef = useRef(null);
 
     const nextDay = () => setCurrentDate(addDays(currentDate, 1));
@@ -24,6 +24,22 @@ const DayGrid = ({ currentDate, setCurrentDate }) => {
             scrollRef.current.scrollTop = 8 * 60;
         }
     }, []);
+
+    const getEventStyles = (evt) => {
+        const [startH, startM] = evt.startTime.split(':').map(Number);
+        const [endH, endM] = evt.endTime.split(':').map(Number);
+
+        // 60px per hour
+        const top = (startH + startM / 60) * 60;
+        const height = ((endH + endM / 60) - (startH + startM / 60)) * 60;
+
+        return {
+            top: `${top}px`,
+            height: `${Math.max(20, height)}px`
+        };
+    };
+
+    const dayEvents = events.filter(e => isSameDay(e.date, currentDate));
 
     return (
         <div className="day-grid-container">
@@ -64,19 +80,20 @@ const DayGrid = ({ currentDate, setCurrentDate }) => {
                         </div>
 
                         <div className="day-column single">
-                            {/* Mock events for Today only, to demonstrate */}
-                            {isToday && (
-                                <>
-                                    <div className="week-event blue" style={{ top: '600px', height: '60px' }}>
-                                        <div className="event-time">10:00 - 11:00</div>
-                                        <div className="event-title">Team Sync</div>
-                                    </div>
-                                    <div className="week-event purple" style={{ top: '870px', height: '90px' }}>
-                                        <div className="event-time">14:30 - 16:00</div>
-                                        <div className="event-title">Project Review</div>
-                                    </div>
-                                </>
-                            )}
+                            {dayEvents.map(evt => (
+                                <div
+                                    key={evt.id}
+                                    className={`week-event ${evt.color}`}
+                                    style={getEventStyles(evt)}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (onEventClick) onEventClick(evt);
+                                    }}
+                                >
+                                    <div className="event-time">{evt.startTime} - {evt.endTime}</div>
+                                    <div className="event-title">{evt.title}</div>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
